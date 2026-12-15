@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { DocumentDownload, Mobile } from "iconsax-reactjs";
+// import { DocumentDownload, Mobile } from "iconsax-reactjs";
 import { getLatestRelease } from "@/lib/release";
 
 export default async function Home() {
@@ -62,16 +62,17 @@ export default async function Home() {
           priority
           className="h-10 w-10"
         />
-        <span className="text-[22px] font-semibold tracking-tight">
+        {/* <span className="text-[22px] font-semibold tracking-tight">
           Superar
-        </span>
+        </span> */}
       </header>
 
       {/* Hero: título grande à esquerda, embaixo */}
       <section className="relative z-10 mt-auto px-6 pb-12 sm:px-10 sm:pb-16 lg:px-16 lg:pb-20">
-        <h1
-          className="animar-subir max-w-3xl text-[42px] leading-[1.04] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl"
-        >
+        <div
+        className="bg-emerald-800 w-fit mb-5 rounded-full px-2 border border-emerald-300"
+        >Nova versão {detalhes[1]?.slice(7)} disponível</div>
+        <h1 className="animar-subir max-w-3xl text-[42px] leading-[1.04] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">
           As salas da clínica, organizadas num só lugar.
         </h1>
 
@@ -79,28 +80,29 @@ export default async function Home() {
           className="animar-subir mt-5 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg"
           style={{ animationDelay: "120ms" }}
         >
-          Veja a agenda, reserve a sua sala e acompanhe as trocas com a
-          equipe — direto do celular, sem planilha e sem confusão de horário.
+          Veja a agenda, reserve a sua sala e acompanhe as trocas com a equipe —
+          direto do celular, sem planilha e sem confusão de horário.
         </p>
 
         <div
-          className="animar-subir mt-8 flex flex-col items-start gap-4"
+          className="animar-subir mt-5"
           style={{ animationDelay: "240ms" }}
         >
           <a
             href={release.downloadUrl}
-            className="group inline-flex items-center gap-3 rounded-2xl bg-white py-2.5 pr-7 pl-2.5 text-base font-semibold text-superar-fundo shadow-[0_18px_45px_-12px_rgba(0,0,0,0.55)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-12px_rgba(0,0,0,0.6)] focus-visible:ring-2 focus-visible:ring-superar-claro focus-visible:ring-offset-2 focus-visible:ring-offset-superar-fundo focus-visible:outline-none active:translate-y-0 sm:text-lg"
+            className="group justify-center w-full md:w-fit inline-flex items-center gap-3 rounded-full bg-white py-2.5 pr-7 pl-2.5 text-base font-semibold text-superar-fundo shadow-[0_18px_45px_-12px_rgba(0,0,0,0.55)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-12px_rgba(0,0,0,0.6)] focus-visible:ring-2 focus-visible:ring-superar-claro focus-visible:ring-offset-2 focus-visible:ring-offset-superar-fundo focus-visible:outline-none active:translate-y-0 sm:text-lg"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-superar text-white transition duration-300 group-hover:bg-[#24765f]">
-              <DocumentDownload size={24} variant="Bold" color="currentColor" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl text-white transition duration-300">
+              {/* <DocumentDownload size={24} variant="Bold" color="currentColor" /> */}
+              <Image src={'./directbox-receive.svg'} alt="download" width={32} height={32}/>
             </span>
-            Baixar o app
+            Baixar o app - {detalhes[2]}
           </a>
 
-          <p className="flex items-center gap-2 pl-1 text-sm text-white/60">
+          {/* <p className="flex items-center gap-2 pl-1 text-sm text-white/60">
             <Mobile size={18} variant="Linear" color="currentColor" />
             {detalhes.join("  ·  ")}
-          </p>
+          </p> */}
         </div>
       </section>
     </main>

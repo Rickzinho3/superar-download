@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-superar: #2b7f6b;
+  --color-superar-claro: #63c7a8;
+  --color-superar-fundo: #06231b;
+  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-superar-fundo);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Entrada suave do hero, sem exagero */
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animar-subir {
+  animation: subir 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animar-subir {
+    animation: none;
+  }
+}

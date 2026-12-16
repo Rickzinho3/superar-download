@@ -2,6 +2,9 @@ import Image from "next/image";
 // import { DocumentDownload, Mobile } from "iconsax-reactjs";
 import { getLatestRelease } from "@/lib/release";
 
+// Sempre a release atual: nada de página em cache com versão antiga.
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const release = await getLatestRelease();
 
@@ -69,9 +72,11 @@ export default async function Home() {
 
       {/* Hero: título grande à esquerda, embaixo */}
       <section className="relative z-10 mt-auto px-6 pb-12 sm:px-10 sm:pb-16 lg:px-16 lg:pb-20">
-        <div
-        className="bg-emerald-800 w-fit mb-5 rounded-full px-2 border border-emerald-300"
-        >Nova versão {detalhes[1]?.slice(7)} disponível</div>
+        {release.version ? (
+          <div
+          className="bg-emerald-800 w-fit mb-5 rounded-full px-2 border border-emerald-300"
+          >Nova versão {release.version} disponível</div>
+        ) : null}
         <h1 className="animar-subir max-w-3xl text-[42px] leading-[1.04] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">
           As salas da clínica, organizadas num só lugar.
         </h1>
@@ -96,7 +101,7 @@ export default async function Home() {
               {/* <DocumentDownload size={24} variant="Bold" color="currentColor" /> */}
               <Image src={'./directbox-receive.svg'} alt="download" width={32} height={32}/>
             </span>
-            Baixar o app - {detalhes[2]}
+            Baixar o app{release.size ? ` - ${release.size}` : ""}
           </a>
 
           {/* <p className="flex items-center gap-2 pl-1 text-sm text-white/60">

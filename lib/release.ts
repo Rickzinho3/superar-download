@@ -10,53 +10,51 @@ export type LatestRelease = {
 const RELEASES_PAGE =
   "https://github.com/Rickzinho3/clinic-rooms/releases/latest";
 
-type GitHubAsset = {
-  name: string;
-  size: number;
-  browser_download_url: string;
-};
-
-type GitHubRelease = {
-  tag_name: string;
-  assets: GitHubAsset[];
-};
-
 /**
- * Busca a release mais recente do clinic-rooms (público) no servidor,
- * com cache de 1 hora. Assim o botão sempre baixa a versão atual,
- * sem precisar atualizar o site a cada lançamento.
+ * Descobre a release mais recente pelo redirecionamento de
+ * /releases/latest, sem usar a API do GitHub.
+ *
+ * Antes era api.github.com com cache de 1 hora: a API sem autenticação
+ * limita por IP (o da Vercel é compartilhado), a revalidação falhava e
+ * o Next mantinha a página antiga indefinidamente — o site ficou
+ * preso numa versão velha. O redirecionamento não tem esse limite, e
+ * sem cache a página sempre mostra a versão atual.
  */
 export async function getLatestRelease(): Promise<LatestRelease> {
   try {
-    const response = await fetch(
-      "https://api.github.com/repos/Rickzinho3/clinic-rooms/releases/latest",
-      {
-        headers: { Accept: "application/vnd.github+json" },
-        next: { revalidate: 3600 },
-      },
-    );
+    const response = await fetch(RELEASES_PAGE, {
+      redirect: "manual",
+      cache: "no-store",
+    });
 
-    if (!response.ok) {
-      throw new Error(`GitHub respondeu ${response.status}`);
+    const location = response.headers.get("location") ?? "";
+    const tag = location.match(/\/releases\/tag\/(app-v[\d.]+)/)?.[1];
+    if (!tag) {
+      throw new Error("Redirecionamento sem tag de release");
     }
 
-    const release = (await response.json()) as GitHubRelease;
-    const apk = release.assets.find((asset) =>
-      asset.name.toLowerCase().endsWith(".apk"),
-    );
+    const version = tag.replace(/^app-v/, "");
+    const downloadUrl = `https://github.com/Rickzinho3/clinic-rooms/releases/download/${tag}/superar-app-${version}.apk`;
 
-    if (!apk) {
-      throw new Error("Release sem APK");
+    // Tamanho é detalhe: se o HEAD falhar, a versão e o link valem.
+    let size: string | null = null;
+    try {
+      const head = await fetch(downloadUrl, {
+        method: "HEAD",
+        cache: "no-store",
+      });
+      const bytes = Number(head.headers.get("content-length"));
+      if (head.ok && bytes > 0) {
+        size = `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+      }
+    } catch {
+      size = null;
     }
 
-    return {
-      downloadUrl: apk.browser_download_url,
-      version: release.tag_name.replace(/^app-v/, ""),
-      size: `${(apk.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB`,
-    };
+    return { downloadUrl, version, size };
   } catch {
-    // Sem confirmação da API, o botão leva à página da release mais
-    // recente — nunca a um arquivo de versão antiga.
+    // Sem confirmação, o botão leva à página da release mais recente —
+    // nunca a um arquivo de versão antiga.
     return { downloadUrl: RELEASES_PAGE, version: null, size: null };
   }
 }
